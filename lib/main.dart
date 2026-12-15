@@ -18,12 +18,13 @@ import 'about/app_menu_bar.dart';
 import 'about/extra_licenses.dart';
 import 'app_identity.dart';
 import 'l10n/app_localizations.dart';
+import 'orrery/orrery_painter.dart';
+import 'orrery/orrery_widget.dart';
 import 'settings/app_settings.dart';
 import 'settings/settings_dialog.dart';
 import 'theme/app_theme.dart';
 import 'update/update_scope.dart';
 import 'update/update_service.dart';
-import 'window/focus_tint.dart';
 import 'window/window_placement.dart';
 
 final bool _isDesktop = Platform.isMacOS || Platform.isWindows || Platform.isLinux;
@@ -63,22 +64,27 @@ Future<void> _nextFrame() {
 }
 
 /// 창 크기·위치를 계산해 둔다. 창을 실제로 보이려면 돌려준 함수를 불러야 한다(첫 프레임이 그려진
-/// 뒤에 부르는 것은 호출하는 쪽의 몫). ui-ux.md §5: 최소 크기는 960×600 이하(1366×768 노트북).
-/// 위치는 center: true 대신 WindowPlacement — window-placement.md.
+/// 뒤에 부르는 것은 호출하는 쪽의 몫). 위젯 창: 타이틀바 없는 투명한 400×400, 항상 위, 크기 고정.
 Future<Future<void> Function()> _prepareWindow() async {
-  const size = Size(1200, 720);
+  const size = Size(OrreryPainter.design, OrreryPainter.design);
   WindowPlacement? placement;
   if (WindowPlacement.enabled) {
     placement = WindowPlacement(await SharedPreferences.getInstance(), defaultSize: size);
   }
   final options = WindowOptions(
     size: size,
-    minimumSize: const Size(960, 600),
+    minimumSize: size,
+    maximumSize: size,
     center: placement == null,
     title: AppIdentity.displayName,
+    backgroundColor: Colors.transparent,
+    titleBarStyle: TitleBarStyle.hidden,
+    alwaysOnTop: true,
   );
   final placed = Completer<void>();
   windowManager.waitUntilReadyToShow(options, () async {
+    await windowManager.setResizable(false);
+    await windowManager.setHasShadow(false);
     await placement?.placeInitially();
     placed.complete();
   });
@@ -88,7 +94,6 @@ Future<Future<void> Function()> _prepareWindow() async {
     // 프레임 더 기다렸다가 보여준다 (창 안 내용이 잠깐 엉뚱한 크기로 보였다가 바뀌는 것을 막는다).
     await _nextFrame();
     await windowManager.show();
-    await windowManager.focus();
     placement?.attach();
   };
 }
@@ -175,61 +180,72 @@ class _AppState extends State<App> with WidgetsBindingObserver {
             onCheckForUpdates: widget.updates == null ? null : _checkForUpdates,
             child: child!,
           ),
-          home: HomeScreen(onAbout: _showAbout),
+          home: OrreryHome(onAbout: _showAbout),
         ),
       ),
     );
   }
 }
 
-/// 기능이 들어오기 전의 자리 표시 화면 — 빈 상태 패턴 (ui-ux.md §6).
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.onAbout});
+/// 위젯 본체. 끌어서 옮기고, 오른쪽 클릭으로 메뉴(설정·정보·항상 위·종료)를 연다.
+class OrreryHome extends StatefulWidget {
+  const OrreryHome({super.key, required this.onAbout});
 
   final VoidCallback onAbout;
 
   @override
-  Widget build(BuildContext context) {
+  State<OrreryHome> createState() => _OrreryHomeState();
+}
+
+enum _Menu { settings, about, alwaysOnTop, quit }
+
+class _OrreryHomeState extends State<OrreryHome> {
+  bool _alwaysOnTop = true;
+
+  Future<void> _showMenu(Offset globalPos) async {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final box = Overlay.of(context).context.findRenderObject()! as RenderBox;
+    final choice = await showMenu<_Menu>(
+      context: context,
+      position: RelativeRect.fromRect(globalPos & const Size(1, 1), Offset.zero & box.size),
+      items: [
+        PopupMenuItem(value: _Menu.settings, child: Text(l10n.settingsTooltip)),
+        PopupMenuItem(value: _Menu.about, child: Text(l10n.aboutTooltip)),
+        CheckedPopupMenuItem(value: _Menu.alwaysOnTop, checked: _alwaysOnTop, child: Text(l10n.orreryAlwaysOnTop)),
+        const PopupMenuDivider(),
+        PopupMenuItem(value: _Menu.quit, child: Text(l10n.orreryQuit)),
+      ],
+    );
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case _Menu.settings:
+        await showSettingsDialog(context);
+      case _Menu.about:
+        widget.onAbout();
+      case _Menu.alwaysOnTop:
+        setState(() => _alwaysOnTop = !_alwaysOnTop);
+        await windowManager.setAlwaysOnTop(_alwaysOnTop);
+      case _Menu.quit:
+        exit(0);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.comma, control: true): () => showSettingsDialog(context),
       },
-      child: Focus(autofocus: true, child: _scaffold(context, l10n, theme)),
-    );
-  }
-
-  Widget _scaffold(BuildContext context, AppLocalizations l10n, ThemeData theme) {
-    return Scaffold(
-      appBar: AppBar(
-        flexibleSpace: const FocusTint(),
-        title: const Text(AppIdentity.displayName),
-        actions: [
-          IconButton(
-            tooltip: l10n.settingsTooltip,
-            icon: const Icon(Icons.settings_rounded),
-            onPressed: () => showSettingsDialog(context),
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onPanStart: (_) => windowManager.startDragging(),
+            onSecondaryTapUp: (d) => _showMenu(d.globalPosition),
+            child: const OrreryWidget(),
           ),
-          IconButton(
-            tooltip: l10n.aboutTooltip,
-            icon: const Icon(Icons.info_outline_rounded),
-            onPressed: onAbout,
-          ),
-          const SizedBox(width: AppSpacing.sm),
-        ],
-      ),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset(AppIdentity.iconAsset, width: 48, height: 48),
-            const SizedBox(height: AppSpacing.lg),
-            Text(l10n.homeEmptyTitle, style: theme.textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.lg),
-            // 기능이 생기면 주 행동을 연결한다. 그 전까지는 비활성.
-            FilledButton(onPressed: null, child: Text(l10n.homeEmptyAction)),
-          ],
         ),
       ),
     );
