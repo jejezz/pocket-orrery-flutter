@@ -96,6 +96,88 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeEmptyAction => 'Open';
 
   @override
+  String get orrerySpring => 'Mar Eq.';
+
+  @override
+  String get orrerySummer => 'Jun Sol.';
+
+  @override
+  String get orreryAutumn => 'Sep Eq.';
+
+  @override
+  String get orreryWinter => 'Dec Sol.';
+
+  @override
+  String get orrerySunrise => 'Sunrise';
+
+  @override
+  String get orrerySunset => 'Sunset';
+
+  @override
+  String get orreryDayLength => 'Daylight';
+
+  @override
+  String orreryDayLengthValue(String hours, String minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String get orreryPolarDay => 'Sun doesn\'t set';
+
+  @override
+  String get orreryPolarNight => 'Sun doesn\'t rise';
+
+  @override
+  String get orreryMoon => 'Moon';
+
+  @override
+  String orreryMoonValue(String phase, String age) {
+    return '$phase · $age d';
+  }
+
+  @override
+  String get orreryOrbit => 'Year progress';
+
+  @override
+  String get orreryTime => 'Time';
+
+  @override
+  String get orreryDate => 'Date';
+
+  @override
+  String get orreryNow => 'Now';
+
+  @override
+  String get orreryAlwaysOnTop => 'Always on top';
+
+  @override
+  String get orreryQuit => 'Quit';
+
+  @override
+  String get moonNew => 'New moon';
+
+  @override
+  String get moonWaxingCrescent => 'Waxing crescent';
+
+  @override
+  String get moonFirstQuarter => 'First quarter';
+
+  @override
+  String get moonWaxingGibbous => 'Waxing gibbous';
+
+  @override
+  String get moonFull => 'Full moon';
+
+  @override
+  String get moonWaningGibbous => 'Waning gibbous';
+
+  @override
+  String get moonLastQuarter => 'Last quarter';
+
+  @override
+  String get moonWaningCrescent => 'Waning crescent';
+
+  @override
   String get updateCheckMenuItem => 'Check for Updates';
 
   @override

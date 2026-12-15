@@ -96,6 +96,88 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeEmptyAction => '열기';
 
   @override
+  String get orrerySpring => '춘분';
+
+  @override
+  String get orrerySummer => '하지';
+
+  @override
+  String get orreryAutumn => '추분';
+
+  @override
+  String get orreryWinter => '동지';
+
+  @override
+  String get orrerySunrise => '일출';
+
+  @override
+  String get orrerySunset => '일몰';
+
+  @override
+  String get orreryDayLength => '낮 길이';
+
+  @override
+  String orreryDayLengthValue(String hours, String minutes) {
+    return '$hours시간 $minutes분';
+  }
+
+  @override
+  String get orreryPolarDay => '해가 지지 않음';
+
+  @override
+  String get orreryPolarNight => '해가 뜨지 않음';
+
+  @override
+  String get orreryMoon => '달';
+
+  @override
+  String orreryMoonValue(String phase, String age) {
+    return '$phase · $age일';
+  }
+
+  @override
+  String get orreryOrbit => '지구 공전';
+
+  @override
+  String get orreryTime => '시각';
+
+  @override
+  String get orreryDate => '날짜';
+
+  @override
+  String get orreryNow => '지금';
+
+  @override
+  String get orreryAlwaysOnTop => '항상 위에';
+
+  @override
+  String get orreryQuit => '종료';
+
+  @override
+  String get moonNew => '삭(신월)';
+
+  @override
+  String get moonWaxingCrescent => '초승달';
+
+  @override
+  String get moonFirstQuarter => '상현달';
+
+  @override
+  String get moonWaxingGibbous => '차오르는 달';
+
+  @override
+  String get moonFull => '보름달';
+
+  @override
+  String get moonWaningGibbous => '기우는 달';
+
+  @override
+  String get moonLastQuarter => '하현달';
+
+  @override
+  String get moonWaningCrescent => '그믐달';
+
+  @override
   String get updateCheckMenuItem => '업데이트 확인';
 
   @override

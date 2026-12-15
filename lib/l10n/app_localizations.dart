@@ -260,6 +260,162 @@ abstract class AppLocalizations {
   /// **'열기'**
   String get homeEmptyAction;
 
+  /// No description provided for @orrerySpring.
+  ///
+  /// In ko, this message translates to:
+  /// **'춘분'**
+  String get orrerySpring;
+
+  /// No description provided for @orrerySummer.
+  ///
+  /// In ko, this message translates to:
+  /// **'하지'**
+  String get orrerySummer;
+
+  /// No description provided for @orreryAutumn.
+  ///
+  /// In ko, this message translates to:
+  /// **'추분'**
+  String get orreryAutumn;
+
+  /// No description provided for @orreryWinter.
+  ///
+  /// In ko, this message translates to:
+  /// **'동지'**
+  String get orreryWinter;
+
+  /// No description provided for @orrerySunrise.
+  ///
+  /// In ko, this message translates to:
+  /// **'일출'**
+  String get orrerySunrise;
+
+  /// No description provided for @orrerySunset.
+  ///
+  /// In ko, this message translates to:
+  /// **'일몰'**
+  String get orrerySunset;
+
+  /// No description provided for @orreryDayLength.
+  ///
+  /// In ko, this message translates to:
+  /// **'낮 길이'**
+  String get orreryDayLength;
+
+  /// No description provided for @orreryDayLengthValue.
+  ///
+  /// In ko, this message translates to:
+  /// **'{hours}시간 {minutes}분'**
+  String orreryDayLengthValue(String hours, String minutes);
+
+  /// No description provided for @orreryPolarDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'해가 지지 않음'**
+  String get orreryPolarDay;
+
+  /// No description provided for @orreryPolarNight.
+  ///
+  /// In ko, this message translates to:
+  /// **'해가 뜨지 않음'**
+  String get orreryPolarNight;
+
+  /// No description provided for @orreryMoon.
+  ///
+  /// In ko, this message translates to:
+  /// **'달'**
+  String get orreryMoon;
+
+  /// No description provided for @orreryMoonValue.
+  ///
+  /// In ko, this message translates to:
+  /// **'{phase} · {age}일'**
+  String orreryMoonValue(String phase, String age);
+
+  /// No description provided for @orreryOrbit.
+  ///
+  /// In ko, this message translates to:
+  /// **'지구 공전'**
+  String get orreryOrbit;
+
+  /// No description provided for @orreryTime.
+  ///
+  /// In ko, this message translates to:
+  /// **'시각'**
+  String get orreryTime;
+
+  /// No description provided for @orreryDate.
+  ///
+  /// In ko, this message translates to:
+  /// **'날짜'**
+  String get orreryDate;
+
+  /// No description provided for @orreryNow.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금'**
+  String get orreryNow;
+
+  /// No description provided for @orreryAlwaysOnTop.
+  ///
+  /// In ko, this message translates to:
+  /// **'항상 위에'**
+  String get orreryAlwaysOnTop;
+
+  /// No description provided for @orreryQuit.
+  ///
+  /// In ko, this message translates to:
+  /// **'종료'**
+  String get orreryQuit;
+
+  /// No description provided for @moonNew.
+  ///
+  /// In ko, this message translates to:
+  /// **'삭(신월)'**
+  String get moonNew;
+
+  /// No description provided for @moonWaxingCrescent.
+  ///
+  /// In ko, this message translates to:
+  /// **'초승달'**
+  String get moonWaxingCrescent;
+
+  /// No description provided for @moonFirstQuarter.
+  ///
+  /// In ko, this message translates to:
+  /// **'상현달'**
+  String get moonFirstQuarter;
+
+  /// No description provided for @moonWaxingGibbous.
+  ///
+  /// In ko, this message translates to:
+  /// **'차오르는 달'**
+  String get moonWaxingGibbous;
+
+  /// No description provided for @moonFull.
+  ///
+  /// In ko, this message translates to:
+  /// **'보름달'**
+  String get moonFull;
+
+  /// No description provided for @moonWaningGibbous.
+  ///
+  /// In ko, this message translates to:
+  /// **'기우는 달'**
+  String get moonWaningGibbous;
+
+  /// No description provided for @moonLastQuarter.
+  ///
+  /// In ko, this message translates to:
+  /// **'하현달'**
+  String get moonLastQuarter;
+
+  /// No description provided for @moonWaningCrescent.
+  ///
+  /// In ko, this message translates to:
+  /// **'그믐달'**
+  String get moonWaningCrescent;
+
   /// No description provided for @updateCheckMenuItem.
   ///
   /// In ko, this message translates to:
