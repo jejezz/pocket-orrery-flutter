@@ -8,6 +8,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -63,8 +64,10 @@ Future<void> _nextFrame() {
   return completer.future;
 }
 
+const double _minSide = 260, _maxSide = 1000;
+
 /// 창 크기·위치를 계산해 둔다. 창을 실제로 보이려면 돌려준 함수를 불러야 한다(첫 프레임이 그려진
-/// 뒤에 부르는 것은 호출하는 쪽의 몫). 위젯 창: 타이틀바 없는 투명한 400×400, 항상 위, 크기 고정.
+/// 뒤에 부르는 것은 호출하는 쪽의 몫). 위젯 창: 타이틀바 없는 투명한 정사각형(처음 400×400), 항상 위, 크기 조절 가능.
 Future<Future<void> Function()> _prepareWindow() async {
   const size = Size(OrreryPainter.design, OrreryPainter.design);
   WindowPlacement? placement;
@@ -73,8 +76,8 @@ Future<Future<void> Function()> _prepareWindow() async {
   }
   final options = WindowOptions(
     size: size,
-    minimumSize: size,
-    maximumSize: size,
+    minimumSize: const Size.square(_minSide),
+    maximumSize: const Size.square(_maxSide),
     center: placement == null,
     title: AppIdentity.displayName,
     backgroundColor: Colors.transparent,
@@ -83,7 +86,9 @@ Future<Future<void> Function()> _prepareWindow() async {
   );
   final placed = Completer<void>();
   windowManager.waitUntilReadyToShow(options, () async {
-    await windowManager.setResizable(false);
+    // 둥근 시계라 늘 정사각형이다.
+    await windowManager.setAspectRatio(1);
+    await windowManager.setMaximizable(false);
     await windowManager.setHasShadow(false);
     await placement?.placeInitially();
     placed.complete();
@@ -202,6 +207,13 @@ enum _Menu { settings, about, alwaysOnTop, quit }
 class _OrreryHomeState extends State<OrreryHome> {
   bool _alwaysOnTop = true;
 
+  /// 가운데를 그대로 두고 [delta]만큼 키우거나 줄인다 (마우스 휠).
+  Future<void> _resizeBy(double delta) async {
+    final b = await windowManager.getBounds();
+    final side = (b.width + delta).clamp(_minSide, _maxSide);
+    await windowManager.setBounds(Rect.fromCenter(center: b.center, width: side, height: side));
+  }
+
   Future<void> _showMenu(Offset globalPos) async {
     final l10n = AppLocalizations.of(context);
     final box = Overlay.of(context).context.findRenderObject()! as RenderBox;
@@ -240,11 +252,16 @@ class _OrreryHomeState extends State<OrreryHome> {
         autofocus: true,
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          body: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onPanStart: (_) => windowManager.startDragging(),
-            onSecondaryTapUp: (d) => _showMenu(d.globalPosition),
-            child: const OrreryWidget(),
+          body: Listener(
+            onPointerSignal: (e) {
+              if (e is PointerScrollEvent) _resizeBy(e.scrollDelta.dy < 0 ? 40 : -40);
+            },
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onPanStart: (_) => windowManager.startDragging(),
+              onSecondaryTapUp: (d) => _showMenu(d.globalPosition),
+              child: OrreryWidget(onResizeStart: () => windowManager.startResizing(ResizeEdge.bottomRight)),
+            ),
           ),
         ),
       ),
