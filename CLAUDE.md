@@ -8,7 +8,8 @@ conventions-v1 규약을 따른다 (jejezz/application-release-templates).
 - 식별자 `art.zoomon.pocketorrery`, 패키지 `pocket_orrery`, 저장소 `jejezz/pocket-orrery-flutter`, 표시 이름 `Pocket Orrery`.
 - 릴리스 방식: **CI** (공개 저장소 전제, `.github/workflows/release-ci.yml`). 저장소가 비공개로 정해지면 `scripts/package.sh` 방식으로 바꾼다.
   **릴리스(버전 올림·태그·게시)는 사용자가 Daylight Taskbench에서 하는 단계다.** 시키지 않는 한 하지 않는다.
-- 첫 태그는 `v0.1.0-rc.1`. 아이콘 소품은 임시 그림이다 (Icons8 글리프로 교체 예정).
+- 첫 태그는 `v0.1.0-rc.1`.
+- 앱 아이콘은 **방식 2**(대표 모양 + 발자국 도장, conventions/icons.md): 보라 태양계 원판. `python tool/icon/make_orrery_icon.py`가 그려서 모든 플랫폼 아이콘을 만든다 — 손으로 고치지 않는다. 고양이 원본·`cat.json`은 쓰지 않는다.
 
 ## 제품 개념
 
